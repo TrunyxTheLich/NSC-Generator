@@ -1,32 +1,31 @@
-import random
 import sqlite3
-from DatenbankBefehle import NSCDatenbank
+import random
+from tkinter import Button, Tk
 from DatenbankBearbeitung import DatenbankBearbeitung
+from DatenbankBefehle import NSCDatenbank
 from NSC_Erstellung import NSCGenerator
 
-def NSC_Generator_starten():
-    while True:
-        Befehl = input("""
-Willkommen zum NSC-Generator!
-Dieses Programm erstellt zufällige Namen und Rassen für Nicht-Spieler-Charaktere (NSC) in Rollenspielen.
-1 - NSC erstellen
-2 - Datenbank bearbeiten
-0 - Beenden
-Auswahl: """).strip()
 
-        match Befehl:
-            case "1":
-                Anzahl = input("Wie viele NSC sollen erstellt werden? ").strip()
-                if not Anzahl.isdecimal():
-                    print("Gib eine gültige Zahl ein.")
-                else:
-                    for _ in range(int(Anzahl)):
-                        NSCGenerator().ausgeben()
-                
-            case "2":
-                DatenbankBearbeitung().starten()
+def starten():
+    NSCDatenbank().datenbank_einrichten()
 
-            case "0":
-                break
+    fenster = Tk()
+    fenster.title("NSC-Generator")
 
-NSC_Generator_starten()
+    def nsc_fenster_oeffnen():
+        NSCGenerator().fenster_oeffnen(fenster)
+
+    def datenbank_fenster_oeffnen():
+        DatenbankBearbeitung().starten(fenster)
+
+    nsc_button = Button(fenster, text="NSCs erstellen", command=nsc_fenster_oeffnen)
+    datenbank_button = Button(fenster, text="Datenbank bearbeiten", command=datenbank_fenster_oeffnen)
+    beenden_button = Button(fenster, text="Beenden", command=fenster.destroy)
+
+    nsc_button.grid(row=0, column=0, padx=10, pady=5)
+    datenbank_button.grid(row=1, column=0, padx=10, pady=5)
+    beenden_button.grid(row=2, column=0, padx=10, pady=5)
+    fenster.mainloop()
+
+
+starten()
